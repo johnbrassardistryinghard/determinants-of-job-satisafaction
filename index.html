@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Determinants of Job Satisfaction | John Brassard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Source+Serif+4:ital,wght@0,300;0,400;0,500;1,300;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ivory:#faf8f4;--paper:#f4f0e8;--warm:#ede8dc;--rule:#d4cfc4;
+    --ink:#1a1714;--ink2:#3d3830;--ink3:#6b6459;--muted:#9c9389;
+    --accent:#8b2500;--accent2:#1a4a7a;--accent3:#2d6a4f;--gold:#b5860d;
+    --neg:#c0392b;--pos:#1e6b45;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--ivory);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;font-weight:300;line-height:1.75}
+  .top-rule{height:4px;background:linear-gradient(90deg,var(--accent) 0%,var(--gold) 50%,var(--accent2) 100%)}
+  nav{background:var(--ivory);border-bottom:1px solid var(--rule);padding:0 4rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+  .nav-brand{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent);letter-spacing:.14em;text-transform:uppercase}
+  .nav-center{font-family:'Playfair Display',serif;font-size:.9rem;color:var(--ink3);font-style:italic}
+  .nav-right{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);letter-spacing:.1em}
+  .hero{max-width:900px;margin:0 auto;padding:5rem 4rem 4rem;border-bottom:1px solid var(--rule)}
+  .hero-eyebrow{display:flex;align-items:center;gap:1rem;margin-bottom:2rem;opacity:0;animation:fadeIn .5s .1s forwards}
+  .hero-eyebrow-line{width:32px;height:1px;background:var(--accent)}
+  .hero-eyebrow span{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--accent);letter-spacing:.2em;text-transform:uppercase}
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,5vw,4rem);font-weight:700;line-height:1.12;color:var(--ink);margin-bottom:.5rem;opacity:0;animation:fadeIn .5s .2s forwards}
+  .hero h1 em{font-style:italic;font-weight:400;color:var(--accent)}
+  .hero-subtitle{font-size:1.05rem;color:var(--ink3);max-width:600px;margin:1.5rem 0 2.5rem;font-style:italic;opacity:0;animation:fadeIn .5s .3s forwards}
+  .hero-meta-row{display:flex;gap:0;border:1px solid var(--rule);overflow:hidden;opacity:0;animation:fadeIn .5s .4s forwards}
+  .meta-cell{flex:1;padding:1rem 1.5rem;border-right:1px solid var(--rule);background:var(--paper)}
+  .meta-cell:last-child{border-right:none}
+  .meta-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;display:block;margin-bottom:.3rem}
+  .meta-value{font-family:'Playfair Display',serif;font-size:1rem;color:var(--ink);font-weight:600}
+  .stat-bar{background:var(--ink);padding:2.5rem 4rem}
+  .stat-bar-inner{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--ink2)}
+  .stat-cell{background:var(--ink);padding:1.5rem 2rem}
+  .stat-num{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;color:var(--ivory);line-height:1;margin-bottom:.4rem}
+  .stat-num.neg{color:#e88080}
+  .stat-num.pos{color:#7ecba1}
+  .stat-label{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:#8a8070;letter-spacing:.1em;line-height:1.4}
+  .content-wrap{max-width:900px;margin:0 auto;padding:0 4rem}
+  section{padding:4rem 0;border-bottom:1px solid var(--rule)}
+  .section-header{display:flex;align-items:baseline;gap:1.5rem;margin-bottom:2rem}
+  .section-num{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:700;color:var(--warm);line-height:1;flex-shrink:0;user-select:none}
+  .section-titles h2{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:600;color:var(--ink);line-height:1.2;margin-bottom:.3rem}
+  .section-titles p{font-size:.88rem;color:var(--ink3);font-style:italic}
+  .findings-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:2rem}
+  .finding{background:var(--ivory);padding:1.8rem;transition:background .2s}
+  .finding:hover{background:var(--paper)}
+  .finding-head{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem}
+  .finding-num{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);letter-spacing:.1em;background:var(--warm);padding:.15rem .5rem;border-radius:2px}
+  .finding-title{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:600;color:var(--ink)}
+  .finding-body{font-size:.83rem;color:var(--ink3);line-height:1.65}
+  .ct{display:inline;font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:500}
+  .ct.neg{color:var(--neg)}
+  .ct.pos{color:var(--pos)}
+  .chart-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+  .chart-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+  .chart-grid-1{margin-bottom:1.5rem}
+  .chart-card{background:var(--paper);border:1px solid var(--rule);padding:1.5rem}
+  .chart-card-title{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:600;color:var(--ink);margin-bottom:.25rem}
+  .chart-card-sub{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--muted);margin-bottom:1.2rem;letter-spacing:.04em}
+  .cw{position:relative;height:240px}
+  .cw.md{height:290px}
+  .coef-table{width:100%;border-collapse:collapse;font-size:.83rem;margin-bottom:0}
+  .coef-table thead tr{background:var(--ink);color:var(--ivory)}
+  .coef-table th{padding:.8rem 1.2rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;font-weight:500}
+  .coef-table td{padding:.7rem 1.2rem;border-bottom:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--ink2)}
+  .coef-table tbody tr:hover{background:var(--paper)}
+  .coef-table td.neg{color:var(--neg);font-weight:500}
+  .coef-table td.pos{color:var(--pos);font-weight:500}
+  .coef-table td.ns{color:var(--muted)}
+  .sig-stars{color:var(--accent);font-size:.7rem}
+  .table-footer{background:var(--paper);border:1px solid var(--rule);border-top:none;padding:.8rem 1.2rem;display:flex;flex-wrap:wrap;gap:2rem}
+  .table-footer span{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--ink3)}
+  .table-footer span.hi{color:var(--accent);font-weight:500}
+  .method-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+  .method-card{background:var(--paper);border:1px solid var(--rule);border-left:3px solid var(--accent);padding:1.5rem}
+  .method-card h4{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--ink);margin-bottom:1rem}
+  .method-card ul{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+  .method-card ul li{font-size:.82rem;color:var(--ink3);padding-left:1.2rem;position:relative;line-height:1.5}
+  .method-card ul li::before{content:'—';position:absolute;left:0;color:var(--gold);font-size:.7rem}
+  footer{background:var(--ink);color:var(--ivory);padding:2rem 4rem;display:flex;justify-content:space-between;align-items:center}
+  footer p{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:#8a8070;letter-spacing:.08em}
+  .footer-links{display:flex;gap:2rem}
+  .footer-links a{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:#8a8070;text-decoration:none;letter-spacing:.08em;transition:color .2s}
+  .footer-links a:hover{color:var(--ivory)}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+  @media(max-width:768px){
+    nav{padding:0 1.5rem}.nav-center{display:none}
+    .hero{padding:3rem 1.5rem}.stat-bar{padding:1.5rem}
+    .stat-bar-inner{grid-template-columns:1fr 1fr}
+    .content-wrap{padding:0 1.5rem}
+    .findings-grid,.chart-grid-2,.chart-grid-3,.method-grid{grid-template-columns:1fr}
+    footer{flex-direction:column;gap:1rem;padding:1.5rem}
+  }
+</style>
+</head>
+<body>
+<div class="top-rule"></div>
+<nav>
+  <span class="nav-brand">John Brassard</span>
+  <span class="nav-center">The Determinants of Job Satisfaction</span>
+  <span class="nav-right">Independent Research &middot; 2025</span>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow"><div class="hero-eyebrow-line"></div><span>Economics of Well-Being &nbsp;&middot;&nbsp; OLS Regression &nbsp;&middot;&nbsp; August 2025</span></div>
+  <h1>The Determinants of<br><em>Job Satisfaction:</em><br>Evidence from Employee Survey Data</h1>
+  <p class="hero-subtitle">A regression analysis of 3,025 employee responses examining how workplace conditions, stress, and organizational factors shape worker well-being &mdash; grounded in the happiness economics literature.</p>
+  <div class="hero-meta-row">
+    <div class="meta-cell"><span class="meta-label">Method</span><span class="meta-value">OLS Regression</span></div>
+    <div class="meta-cell"><span class="meta-label">Observations</span><span class="meta-value">3,025</span></div>
+    <div class="meta-cell"><span class="meta-label">Specification</span><span class="meta-value">12 vars + 3 interactions</span></div>
+    <div class="meta-cell"><span class="meta-label">Data</span><span class="meta-value">Kaggle (2024)</span></div>
+    <div class="meta-cell"><span class="meta-label">Tool</span><span class="meta-value">R Studio</span></div>
+  </div>
+</div>
+
+<div class="stat-bar">
+  <div class="stat-bar-inner">
+    <div class="stat-cell reveal"><div class="stat-num">3,025</div><div class="stat-label">Employee survey<br>observations</div></div>
+    <div class="stat-cell reveal"><div class="stat-num">0.295</div><div class="stat-label">Adjusted R&sup2;<br>F-stat = 55.92***</div></div>
+    <div class="stat-cell reveal"><div class="stat-num neg">&minus;0.505</div><div class="stat-label">Stress coefficient<br>strongest negative driver</div></div>
+    <div class="stat-cell reveal"><div class="stat-num pos">+0.221</div><div class="stat-label">Work environment<br>strongest positive driver</div></div>
+  </div>
+</div>
+
+<div class="content-wrap">
+
+<section id="findings">
+  <div class="section-header reveal">
+    <span class="section-num">01</span>
+    <div class="section-titles"><h2>Key Findings</h2><p>The environment matters more than who you are</p></div>
+  </div>
+  <div class="findings-grid reveal">
+    <div class="finding">
+      <div class="finding-head"><span class="finding-num">FINDING 01</span><span class="finding-title">Stress is the largest satisfaction reducer</span></div>
+      <p class="finding-body">Stress carries the largest negative coefficient (<span class="ct neg">-0.505***</span>), reducing satisfaction by over half a point per unit increase on the 1&ndash;5 scale. This effect is amplified when work-life balance is poor and significantly buffered when employees sleep more.</p>
+    </div>
+    <div class="finding">
+      <div class="finding-head"><span class="finding-num">FINDING 02</span><span class="finding-title">Overtime burdens beyond hours alone</span></div>
+      <p class="finding-body">Overtime status reduces satisfaction by <span class="ct neg">-0.408***</span> independently of workload. This points to a psychological burden &mdash; loss of autonomy and boundary erosion &mdash; beyond the additional hours, consistent with Greenhaus et al. (2003).</p>
+    </div>
+    <div class="finding">
+      <div class="finding-head"><span class="finding-num">FINDING 03</span><span class="finding-title">Work environment is the strongest positive driver</span></div>
+      <p class="finding-body">Work environment quality has the strongest positive marginal effect (<span class="ct pos">+0.221***</span>), outperforming work-life balance (<span class="ct pos">+0.096***</span>) and education. Poor environments destroy satisfaction faster than good environments create it &mdash; consistent with Herzberg's (1959) hygiene factor theory.</p>
+    </div>
+    <div class="finding">
+      <div class="finding-head"><span class="finding-num">FINDING 04</span><span class="finding-title">Sleep significantly buffers the stress penalty</span></div>
+      <p class="finding-body">The Stress&times;Sleep interaction is highly significant. At the highest sleep category, the buffer reaches <span class="ct pos">+0.432***</span>, nearly neutralizing the baseline stress coefficient. Adequate rest is a measurable economic moderator of workplace dissatisfaction.</p>
+    </div>
+    <div class="finding">
+      <div class="finding-head"><span class="finding-num">FINDING 05</span><span class="finding-title">Education shows an inverted-U pattern</span></div>
+      <p class="finding-body">Master's graduates report significantly higher satisfaction (<span class="ct pos">+0.401***</span> vs. Bachelor's baseline), but PhD holders report lower satisfaction (<span class="ct neg">-0.292***</span>). Advanced credentials raise professional expectations that many workplaces structurally fail to fulfill.</p>
+    </div>
+    <div class="finding">
+      <div class="finding-head"><span class="finding-num">FINDING 06</span><span class="finding-title">Demographics have negligible explanatory power</span></div>
+      <p class="finding-body">Age and gender are statistically insignificant across all specifications. Job satisfaction is shaped by the environment in which one works, not by who one is &mdash; paralleling Clark &amp; Oswald's (1996) finding that relative conditions dominate absolute attributes.</p>
+    </div>
+  </div>
+</section>
+
+<section id="charts">
+  <div class="section-header reveal">
+    <span class="section-num">02</span>
+    <div class="section-titles"><h2>Visual Analysis</h2><p>Main effects, education pattern, and all three interaction plots</p></div>
+  </div>
+
+  <div class="chart-grid-1 reveal">
+    <div class="chart-card">
+      <p class="chart-card-title">Coefficient Plot &mdash; Significant Main Effects</p>
+      <p class="chart-card-sub">OLS coefficients on job satisfaction (1&ndash;5 scale) &nbsp;|&nbsp; *** p&lt;0.01 &nbsp; * p&lt;0.1 &nbsp; Red = negative &nbsp; Green = positive</p>
+      <div class="cw md"><canvas id="coefChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid-2 reveal">
+    <div class="chart-card">
+      <p class="chart-card-title">Negative vs. Positive Driver Magnitude</p>
+      <p class="chart-card-sub">Absolute coefficient values &mdash; what hurts vs. helps most</p>
+      <div class="cw"><canvas id="driverChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <p class="chart-card-title">Education Level Effect on Satisfaction</p>
+      <p class="chart-card-sub">Predicted satisfaction by highest degree &mdash; inverted-U pattern</p>
+      <div class="cw"><canvas id="eduChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid-3 reveal">
+    <div class="chart-card">
+      <p class="chart-card-title">Interaction 1: Stress &times; Sleep Hours</p>
+      <p class="chart-card-sub">More sleep flattens the stress penalty (up to +0.432***)</p>
+      <div class="cw"><canvas id="sleepStressChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <p class="chart-card-title">Interaction 2: WLB &times; Workload</p>
+      <p class="chart-card-sub">Higher WLB offsets heavy workload burden (+0.027***)</p>
+      <div class="cw"><canvas id="wlbWorkloadChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <p class="chart-card-title">Interaction 3: WLB &times; Stress</p>
+      <p class="chart-card-sub">Work-life balance partially buffers stress (+0.026*)</p>
+      <div class="cw"><canvas id="wlbStressChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="section-header reveal">
+    <span class="section-num">03</span>
+    <div class="section-titles"><h2>Regression Results</h2><p>Full OLS coefficient table &mdash; dependent variable: Job Satisfaction (1&ndash;5)</p></div>
+  </div>
+  <div class="reveal">
+    <table class="coef-table">
+      <thead><tr><th>Variable</th><th>Coefficient</th><th>Std. Error</th><th>Sig.</th><th>Interpretation</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Stress</strong></td><td class="neg">-0.505 <span class="sig-stars">***</span></td><td>(0.074)</td><td>p&lt;0.01</td><td>Strongest negative driver</td></tr>
+        <tr><td><strong>Overtime (Yes)</strong></td><td class="neg">-0.408 <span class="sig-stars">***</span></td><td>(0.045)</td><td>p&lt;0.01</td><td>Independent of workload level</td></tr>
+        <tr><td><strong>Workload</strong></td><td class="neg">-0.301 <span class="sig-stars">***</span></td><td>(0.034)</td><td>p&lt;0.01</td><td>Significant, moderated by WLB</td></tr>
+        <tr><td><strong>Work Environment</strong></td><td class="pos">+0.221 <span class="sig-stars">***</span></td><td>(0.014)</td><td>p&lt;0.01</td><td>Strongest positive driver</td></tr>
+        <tr><td><strong>Education: Master's</strong></td><td class="pos">+0.401 <span class="sig-stars">***</span></td><td>(0.059)</td><td>p&lt;0.01</td><td>Peak of education effect</td></tr>
+        <tr><td><strong>Education: PhD</strong></td><td class="neg">-0.292 <span class="sig-stars">***</span></td><td>(0.108)</td><td>p&lt;0.01</td><td>Below Bachelor's baseline</td></tr>
+        <tr><td><strong>Work-Life Balance (WLB)</strong></td><td class="pos">+0.096 <span class="sig-stars">***</span></td><td>(0.036)</td><td>p&lt;0.01</td><td>Direct effect + 2 interactions</td></tr>
+        <tr><td><strong>Marital Status: Widowed</strong></td><td class="pos">+0.578 <span class="sig-stars">***</span></td><td>(0.103)</td><td>p&lt;0.01</td><td>Largest marital status effect</td></tr>
+        <tr><td><strong>Marital Status: Married</strong></td><td class="neg">-0.151 <span class="sig-stars">*</span></td><td>(0.081)</td><td>p&lt;0.1</td><td>Weak vs. divorced baseline</td></tr>
+        <tr><td><em>Interaction: Stress &times; Sleep (cat3)</em></td><td class="pos">+0.185 <span class="sig-stars">***</span></td><td>(0.060)</td><td>p&lt;0.01</td><td>Sleep buffers stress damage</td></tr>
+        <tr><td><em>Interaction: Stress &times; Sleep (cat4)</em></td><td class="pos">+0.285 <span class="sig-stars">***</span></td><td>(0.061)</td><td>p&lt;0.01</td><td>Increasing buffer at higher sleep</td></tr>
+        <tr><td><em>Interaction: Stress &times; Sleep (cat5)</em></td><td class="pos">+0.432 <span class="sig-stars">***</span></td><td>(0.075)</td><td>p&lt;0.01</td><td>Near-full stress offset</td></tr>
+        <tr><td><em>Interaction: WLB &times; Workload</em></td><td class="pos">+0.027 <span class="sig-stars">***</span></td><td>(0.009)</td><td>p&lt;0.01</td><td>WLB softens workload damage</td></tr>
+        <tr><td><em>Interaction: WLB &times; Stress</em></td><td class="pos">+0.026 <span class="sig-stars">*</span></td><td>(0.014)</td><td>p&lt;0.1</td><td>WLB partially buffers stress</td></tr>
+        <tr><td class="ns">Age categories, Gender</td><td class="ns">n.s.</td><td class="ns"></td><td class="ns">&mdash;</td><td class="ns">Not statistically significant</td></tr>
+      </tbody>
+    </table>
+    <div class="table-footer">
+      <span>Observations: 3,025</span><span>R&sup2;: 0.300</span><span>Adj. R&sup2;: 0.295</span>
+      <span>RSE: 1.059 (df=3,001)</span><span class="hi">F-stat: 55.918*** (df=23; 3,001)</span>
+      <span>*** p&lt;0.01 &nbsp; ** p&lt;0.05 &nbsp; * p&lt;0.1</span>
+    </div>
+  </div>
+</section>
+
+<section id="methodology">
+  <div class="section-header reveal">
+    <span class="section-num">04</span>
+    <div class="section-titles"><h2>Methodology</h2><p>Data, model specification, and theoretical grounding</p></div>
+  </div>
+  <div class="method-grid reveal">
+    <div class="method-card">
+      <h4>Data &amp; Dependent Variable</h4>
+      <ul>
+        <li>Employee survey dataset from Kaggle (2024)</li>
+        <li>3,025 self-reported employee observations</li>
+        <li>Job Satisfaction measured on a 1&ndash;5 Likert scale</li>
+        <li>No wage data &mdash; focus on non-monetary drivers</li>
+        <li>Linear regression framework following Clark (1997), Frey &amp; Stutzer (2002)</li>
+      </ul>
+    </div>
+    <div class="method-card">
+      <h4>Independent Variables</h4>
+      <ul>
+        <li>Stress, Workload, Work-Life Balance, Work Environment</li>
+        <li>Overtime status (binary: Yes / No)</li>
+        <li>Education level (High School / Bachelor's / Master's / PhD)</li>
+        <li>Age category (5 groups), Marital status (4 groups), Gender</li>
+        <li>Sleep hours category (5 groups)</li>
+      </ul>
+    </div>
+    <div class="method-card">
+      <h4>Interaction Terms</h4>
+      <ul>
+        <li><strong>Stress &times; Sleep Hours</strong> &mdash; does sleep buffer stress damage?</li>
+        <li><strong>WLB &times; Workload</strong> &mdash; does WLB offset heavy workloads?</li>
+        <li><strong>WLB &times; Stress</strong> &mdash; does WLB reduce stress-driven dissatisfaction?</li>
+        <li>All interactions estimated as multiplicative OLS terms</li>
+      </ul>
+    </div>
+    <div class="method-card">
+      <h4>Theoretical Framework</h4>
+      <ul>
+        <li>Easterlin Paradox (1974) &mdash; income vs. subjective well-being</li>
+        <li>Clark &amp; Oswald (1996) &mdash; relative conditions drive satisfaction</li>
+        <li>Frey &amp; Stutzer (2002) &mdash; economics of happiness</li>
+        <li>Herzberg (1959) &mdash; hygiene vs. motivator factor theory</li>
+        <li>O'Donnell (2015) &mdash; working conditions and job satisfaction</li>
+        <li>Greenhaus et al. (2003) &mdash; work-family balance and well-being</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p>John Brassard &nbsp;&middot;&nbsp; B.S. Economics &nbsp;&middot;&nbsp; Georgia Southern University 2023</p>
+  <div class="footer-links">
+    <a href="mailto:johnb0903@gmail.com">johnb0903@gmail.com</a>
+    <a href="https://linkedin.com/in/johnbrassard" target="_blank">linkedin.com/in/johnbrassard</a>
+  </div>
+</footer>
+
+<script>
+Chart.defaults.color='#6b6459';
+Chart.defaults.font.family="'JetBrains Mono', monospace";
+Chart.defaults.font.size=10;
+const NEG='#c0392b',POS='#1e6b45',ACCENT='#8b2500',GOLD='#b5860d',BLUE='#1a4a7a',GRID='#d4cfc4';
+const colors=[BLUE,'#5b8db8',GOLD,'#d4a017',ACCENT];
+const intercept=3.588,baseStress=-0.505,baseWorkload=-0.301,baseWLB=0.096;
+const levels=[1,2,3,4,5];
+
+// CHART 1: Coefficient plot
+new Chart(document.getElementById('coefChart'),{
+  type:'bar',
+  data:{
+    labels:['Stress***','Overtime***','Workload***','Work Env.***',"Master's***",'PhD***','WLB***','Married*'],
+    datasets:[{
+      data:[-0.505,-0.408,-0.301,0.221,0.401,-0.292,0.096,-0.151],
+      backgroundColor:[-0.505,-0.408,-0.301,0.221,0.401,-0.292,0.096,-0.151].map(v=>v<0?NEG+'cc':POS+'cc'),
+      borderColor:[-0.505,-0.408,-0.301,0.221,0.401,-0.292,0.096,-0.151].map(v=>v<0?NEG:POS),
+      borderWidth:1,borderRadius:2,borderSkipped:false
+    }]
+  },
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` coefficient: ${ctx.raw}`}}},
+    scales:{
+      x:{grid:{color:GRID},ticks:{color:'#9c9389',callback:v=>v.toFixed(2)}},
+      y:{grid:{color:'transparent'},ticks:{color:'#3d3830'}}
+    }
+  }
+});
+
+// CHART 2: Driver magnitude
+new Chart(document.getElementById('driverChart'),{
+  type:'bar',
+  data:{
+    labels:['Stress','Overtime','Workload',"Master's",'Work Env.','WLB'],
+    datasets:[
+      {label:'Negative drivers',data:[0.505,0.408,0.301,0,0,0],backgroundColor:NEG+'cc',borderColor:NEG,borderWidth:1,borderRadius:2},
+      {label:'Positive drivers',data:[0,0,0,0.401,0.221,0.096],backgroundColor:POS+'cc',borderColor:POS,borderWidth:1,borderRadius:2}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{padding:16,boxWidth:12}},tooltip:{callbacks:{label:ctx=>` |coef| = ${ctx.raw}`}}},
+    scales:{x:{grid:{color:GRID}},y:{grid:{color:GRID},ticks:{callback:v=>v.toFixed(2)}}}
+  }
+});
+
+// CHART 3: Education
+new Chart(document.getElementById('eduChart'),{
+  type:'line',
+  data:{
+    labels:["High School","Bachelor's","Master's","PhD"],
+    datasets:[{
+      label:'Predicted Satisfaction',
+      data:[3.117,3.0,3.401,2.708],
+      borderColor:ACCENT,backgroundColor:ACCENT+'15',fill:true,borderWidth:2.5,tension:0.35,
+      pointBackgroundColor:ACCENT,pointBorderColor:'#faf8f4',pointBorderWidth:2,pointRadius:7
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` satisfaction: ${ctx.raw}`}}},
+    scales:{
+      x:{grid:{color:GRID}},
+      y:{grid:{color:GRID},min:2.5,max:3.6,title:{display:true,text:'Predicted Satisfaction',color:'#9c9389',font:{size:9}}}
+    }
+  }
+});
+
+// CHART 4: Stress x Sleep
+const sleepCoefs=[0,0.060,0.185,0.285,0.432];
+new Chart(document.getElementById('sleepStressChart'),{
+  type:'line',
+  data:{
+    labels:levels,
+    datasets:sleepCoefs.map((sc,i)=>({
+      label:`Sleep cat ${i+1}`,
+      data:levels.map(s=>+(intercept+(baseStress+sc)*(s-1)).toFixed(3)),
+      borderColor:colors[i],backgroundColor:'transparent',
+      borderWidth:i===4?2.5:1.5,borderDash:i===0?[4,3]:[],
+      tension:0.3,pointRadius:3,pointBackgroundColor:colors[i]
+    }))
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{padding:6,boxWidth:10,font:{size:9}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw}`}}},
+    scales:{
+      x:{grid:{color:GRID},title:{display:true,text:'Stress Level',color:'#9c9389',font:{size:9}}},
+      y:{grid:{color:GRID},min:1,max:4,title:{display:true,text:'Satisfaction',color:'#9c9389',font:{size:9}}}
+    }
+  }
+});
+
+// CHART 5: WLB x Workload
+new Chart(document.getElementById('wlbWorkloadChart'),{
+  type:'line',
+  data:{
+    labels:levels,
+    datasets:levels.map((wl,i)=>({
+      label:`Workload ${wl}`,
+      data:levels.map(w=>+(intercept+baseWorkload*(wl-1)+baseWLB*(w-1)+0.027*(w-1)*(wl-1)).toFixed(3)),
+      borderColor:colors[i],backgroundColor:'transparent',
+      borderWidth:i===4?2.5:1.5,borderDash:i===0?[4,3]:[],
+      tension:0.3,pointRadius:3,pointBackgroundColor:colors[i]
+    }))
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{padding:6,boxWidth:10,font:{size:9}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw}`}}},
+    scales:{
+      x:{grid:{color:GRID},title:{display:true,text:'WLB Level',color:'#9c9389',font:{size:9}}},
+      y:{grid:{color:GRID},min:1.5,max:4,title:{display:true,text:'Satisfaction',color:'#9c9389',font:{size:9}}}
+    }
+  }
+});
+
+// CHART 6: WLB x Stress
+new Chart(document.getElementById('wlbStressChart'),{
+  type:'line',
+  data:{
+    labels:levels,
+    datasets:levels.map((st,i)=>({
+      label:`Stress ${st}`,
+      data:levels.map(w=>+(intercept+baseStress*(st-1)+baseWLB*(w-1)+0.026*(w-1)*(st-1)).toFixed(3)),
+      borderColor:colors[i],backgroundColor:'transparent',
+      borderWidth:i===4?2.5:1.5,borderDash:i===0?[4,3]:[],
+      tension:0.3,pointRadius:3,pointBackgroundColor:colors[i]
+    }))
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{padding:6,boxWidth:10,font:{size:9}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw}`}}},
+    scales:{
+      x:{grid:{color:GRID},title:{display:true,text:'WLB Level',color:'#9c9389',font:{size:9}}},
+      y:{grid:{color:GRID},min:0.5,max:4,title:{display:true,text:'Satisfaction',color:'#9c9389',font:{size:9}}}
+    }
+  }
+});
+
+// Scroll reveal
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:0.08});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
